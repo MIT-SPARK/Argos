@@ -1,0 +1,37 @@
+# Qualitative dump (stage 1) -- RSCD on PSCD.
+# Run: eval_cd.py --config config/qualitative/pscd/rscd.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: rscd
+  baseline_checkpoint: cd_baselines/RSCD/checkpoints/dinov2.2CrossAttn.PSCD.pth
+  baseline_dataset: PSCD
+
+image_resolution: 224
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 14
+  dataset_specs:
+    - name: pscd
+      kwargs:
+        data_root: ./Data/PSCD/1024x224
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: rscd
+  display_name: "RSCD"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

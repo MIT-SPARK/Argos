@@ -1,0 +1,44 @@
+# Qualitative dump (stage 1) -- C-3PO on ChangeSim.
+# Run: eval_cd.py --config config/qualitative/changesim/c3po.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: c3po
+  baseline_checkpoint: cd_baselines/C-3PO/checkpoints/resnet18_iade_4_deeplabv3_ChangeSim_Binary.pth
+  model_type: resnet18_mtf_msf_deeplabv3
+  mtf: iade
+  msf: 4
+  num_classes: 2
+  t0_target: false
+
+image_resolution: 256
+eval_resolution: 512
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: Data/ChangeSimData
+        ignore_types: []
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: c3po
+  display_name: "C-3PO"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

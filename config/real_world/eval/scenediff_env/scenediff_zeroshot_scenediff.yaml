@@ -1,0 +1,57 @@
+# SceneDiff zero-shot baseline (training-free); run in the `scenediff` conda env:
+#   python vggt_omega_training/eval_cd.py --config config/real_world/eval/scenediff_env/scenediff_zeroshot_scenediff.yaml --no-wandb
+# SceneDiff works at 518 px internally; metrics are computed at eval_resolution 256, like Argos.
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: scenediff
+  repo_root: cd_baselines/scene_diff
+  config_path: cd_baselines/scene_diff/configs/scenediff_config.yml
+  cache_dir: runs/scenediff_zeroshot_cache/scenediff
+  use_sam_cache: false        # do NOT enable — would write sam_masks.pkl into the dataset dir
+  reuse_predictions: false    # true on a re-scoring pass to skip recompute (excluded from runtime mean)
+  seed: 42
+  # overrides:                # optional nested deep-merge into scenediff_config.yml, e.g.
+  #   detection:
+  #     change_region_threshold: 0.5
+
+# ── Data resolution ─────────────────────────────────────────────────────────
+image_resolution: 256     # GT tensor size the adapter resizes SceneDiff's output onto
+eval_resolution: 256      # pins the metric resolution (val_epoch downsamples pred + GT to 256²)
+
+# ── Val dataset ─────────────────────────────────────────────────────────────
+val_data:
+  common_config:
+    split: test             # _SPLIT_TO_JSON["test"] -> val_split.json -> 105 scenes
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+  dataset_specs:
+    - name: scenediff
+      batch_size: 1         # native H×W varies per scene (1024², 1080×1920, 720×1280, …)
+      kwargs:
+        data_root: Data/scenediff_data/scenediff_benchmark/data
+        num_frames_fixed: 16
+        # For the one-scene timing/alignment probes, add:
+        # include_scenes: [airhockeytable_1_airhockeytable_2]
+    - name: argos_cd_real
+      batch_size: 1
+      kwargs:
+        data_root: Data/Argos_CD/real/test
+        num_frames_fixed: 16
+
+# ── Data loading ────────────────────────────────────────────────────────────
+batch_size: 1
+num_workers: 2
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0
+
+# ── Viz ────────────────────────────────────────────────────────────────────
+viz_samples: 1
+viz_seed: 42
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: real_world-scenediff_zeroshot_scenediff-eval

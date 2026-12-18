@@ -1,0 +1,106 @@
+# SKIP_RUN
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): terdnet_pscd.
+# The paper's weights for this row were trained with the upstream trainer instead;
+# see checkpoints/release/baselines/terdnet/pscd/train_args.yaml.
+
+# TERDNet on PSCD through train_cd.py (terdnet_trainable), with the released checkpoint's recipe
+# (1024x224 PSCD crops, input 512, class weights). Set pretrained_checkpoint to warm-start
+# from terdnet_pscd.pth; otherwise it trains from scratch (frozen SAM encoder).
+
+# ── Paths ──────────────────────────────────────────────────────────────────
+output_dir: ~               # where to save logs and checkpoints (null = auto-generate)
+resume: ~                   # path to a checkpoint to resume from (null = fresh start)
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: terdnet_trainable
+  fusion_type: ours
+  decoder_iters: 5
+  deep_supervision: true    # native Seq_Bicriterion over all 5 decoder iters
+  query_slot: last         # terdnet_pscd.pth predicts the slot-0 frame's mask
+                            # (PSCDCrop fed image=cat([t0,t1]), target=mask_t0);
+                            # MUST stay "first" while warm-starting from it.
+  chunk_size: 8             # inert at PSCD's N=2; kept for config-shape parity
+                            # with the video-session TERDNet configs.
+  sam_checkpoint: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  # Optional warm start from the released checkpoint (format auto-detected):
+  # pretrained_checkpoint: cd_baselines/TERDNet/checkpoints/terdnet_pscd.pth
+  # class_weight = frequency of the other class (train prior 10.13% change pixels); set per dataset.
+  class_weight: [0.1013, 0.8987]
+  directions: t0_only       # PSCD's single label sits on the T0 slot
+                            # (pscd loader's mask_source="t0" default); the
+                            # T1 direction is left unpredicted and
+                            # change_valid_mask excludes it from the loss.
+
+image_resolution: 512  # terdnet_pscd.pth's own train resolution (args.input_size);
+                       # SAM ViT needs H,W multiple of 16. Not 224 (the C-3PO/RSCD
+                       # PSCD choice) -- TERDNet's pos_embed / fusion regime is 512.
+eval_resolution: 224   # same metric resolution as config/paired_cd/eval/terdnet_pscd.yaml
+
+# ── Datasets ───────────────────────────────────────────────────────────────
+# random_order_swap must be false: with directions t0_only the label has to stay in slot 0.
+train_data:
+  common_config:
+    split: train
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: false
+    patch_size: 16
+    force_aspect_ratio: 1   # the 224 crop is already square -- distortion-free resize
+    stretch: true
+  dataset_specs:
+    - name: pscd
+      kwargs:
+        data_root: ./Data/PSCD/1024x224
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 16
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: pscd
+      batch_size: 32
+      kwargs:
+        data_root: ./Data/PSCD/1024x224
+
+# ── Data loading ───────────────────────────────────────────────────────────
+# Batch 4 at 512, as for terdnet_pscd.pth (max_img_per_gpu = 2 * batch_size for pairs).
+max_img_per_gpu: 32
+image_nums: [2]
+batch_size: 4
+num_workers: 4
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+# pos_weight: 5.0   # unused -- TERDNetPairedModel.build_loss uses model.class_weight
+
+# ── Optimiser ──────────────────────────────────────────────────────────────
+# TERDNet's native recipe (cd_baselines/TERDNet/src/terdnet/train.py:480-530):
+# Adam, lr=1e-4, betas=(0.9, 0.999), no weight decay, cosine + warmup.
+lr: 1.0e-4
+weight_decay: 0.0
+# TERDNet natively does no gradient clipping; clip_gradients() has no
+# "disable" path (train_utils/general.py), so a loose bound is the config-only
+# equivalent -- same reasoning as the RSCD/C-3PO configs' grad_clip: 50.0.
+grad_clip: 50.0
+
+# ── Schedule ───────────────────────────────────────────────────────────────
+epochs: 100              # TERDNet's native --epochs 100 (released ckpt is epoch 68)
+warmup_frac: 0.05
+
+# ── Logging / checkpointing ────────────────────────────────────────────────
+log_every: 20
+save_every: ~
+val_every: 1
+save_top_k: 1
+early_stop_monitor: [f1]
+patience: 10
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-terdnet_pscd

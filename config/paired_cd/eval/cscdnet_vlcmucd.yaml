@@ -1,0 +1,26 @@
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): cscdnet_vlcmucd.
+# Evaluates checkpoints/release/baselines/cscdnet/vlcmucd/model.pt (trained with the upstream trainer).
+model:
+  name: c3po_trainable
+  model_name: cscdnet
+  chunk_size: 4
+  freeze_batchnorm: true
+  directions: t0_only
+  query_slot: first   # trained with C-3PO's trainer, which feeds [t0, t1] and the t0 mask
+  pretrained_checkpoint: checkpoints/release/baselines/cscdnet/vlcmucd/model.pt
+image_resolution: 512
+eval_resolution: 512
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+  dataset_specs:
+  - name: vlcmucd_binary
+    kwargs:
+      data_root: Data/VL-CMU-CD/VL-CMU-CD-binary255
+batch_size: 1
+num_workers: 4
+viz_seed: 42
+use_wandb: false

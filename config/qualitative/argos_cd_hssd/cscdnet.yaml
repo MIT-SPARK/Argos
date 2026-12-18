@@ -1,0 +1,44 @@
+# Qualitative dump (stage 1) -- CSCDNet on Argos-CD-HSSD.
+# Run: eval_cd.py --config config/qualitative/argos_cd_hssd/cscdnet.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: c3po_trainable
+  model_name: cscdnet
+  chunk_size: 4
+  freeze_batchnorm: true
+  directions: both
+  pretrained_checkpoint: checkpoints/release/baselines/cscdnet/argos_cd_hssd/model.pt
+
+image_resolution: 256
+eval_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: argos_cd_hssd
+      kwargs:
+        data_root: Data/Argos_CD/hssd
+        num_frames_fixed: 16
+        window_size: 48
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: cscdnet
+  display_name: "CSCDNet"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

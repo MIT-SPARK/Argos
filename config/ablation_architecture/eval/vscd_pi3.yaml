@@ -1,0 +1,43 @@
+# Tab. architecture_ablation (PSCD, VSCD): vscd_pi3.
+# Evaluates checkpoints/release/pi3_cd/vscd/model.pt (derived from the train config). Needs Pi3/DINOv2 installed
+# (scripts/install_baselines.sh --with-backbones).
+model:
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_type: mlp
+  camera_reader_use_residual: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  enable_inter_session_attn: true
+  name: pi3_cd
+  unfreeze_all: false
+  pretrained_checkpoint: checkpoints/release/pi3_cd/vscd/model.pt
+image_resolution: 256
+eval_resolution: 256
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+    name: vscd
+amp_dtype: auto
+batch_size: 2
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 2
+pin_memory: true
+pos_weight: 5.0
+prefetch_factor: 2
+use_wandb: true
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: ablation_architecture-vscd_pi3-eval

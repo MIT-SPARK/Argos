@@ -1,0 +1,39 @@
+# Qualitative dump (stage 1) -- RSCD on VL-CMU-CD.
+# Run: eval_cd.py --config config/qualitative/vlcmucd/rscd.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: rscd
+  baseline_checkpoint: cd_baselines/RSCD/checkpoints/dinov2.2CrossAttn.CMU.pth
+  baseline_dataset: VL-CMU-CD
+
+image_resolution: 504
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 14
+    force_aspect_ratio: 1
+    only_center_crop: true
+  dataset_specs:
+    - name: vlcmucd_binary
+      kwargs:
+        data_root: Data/VL-CMU-CD/VL-CMU-CD-binary255
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: rscd
+  display_name: "RSCD"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

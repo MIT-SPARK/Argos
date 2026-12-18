@@ -1,0 +1,82 @@
+# SKIP_RUN
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): cscdnet_pscd.
+# The paper's weights for this row were trained with the upstream trainer instead;
+# see checkpoints/release/baselines/cscdnet/pscd/train_args.yaml.
+
+# CSCDNet (twin ImageNet ResNet18 encoders + correlation) via c3po_trainable, from scratch.
+# Needs the correlation_cuda extension (see cd_baselines/C-3PO/c3po/model/correlation_package).
+
+# ── Paths ──────────────────────────────────────────────────────────────────
+output_dir: ~
+resume: ~
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: c3po_trainable
+  model_name: cscdnet
+  # no pretrained_checkpoint -- from scratch
+  freeze_batchnorm: true   # both encoders are ImageNet-pretrained; matches
+                           # upstream C-3PO (freeze_BN_stat)
+  # The cscdnet factory ignores mtf/msf/num_classes.
+  # class_weight = frequency of the other class (train prior 10.13% change pixels); set per dataset.
+  class_weight: [0.1013, 0.8987]
+  directions: t0_only
+
+# cscdnet needs H, W divisible by 64, so it runs at 256; metrics are computed at 224
+# (eval_resolution), comparable with the other PSCD rows.
+image_resolution: 256
+eval_resolution: 224
+
+# ── Datasets ───────────────────────────────────────────────────────────────
+# PSCD's square crop gives exactly 256x256 here.
+train_data:
+  common_config:
+    split: train
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: false
+  dataset_specs:
+    - name: pscd
+      kwargs:
+        data_root: ./Data/PSCD/1024x224
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+  dataset_specs:
+    - name: pscd
+      batch_size: 8
+      kwargs:
+        data_root: ./Data/PSCD/1024x224
+
+# ── Data loading ────────────────────────────────────────────────────────────
+# max_img_per_gpu 16 -> batch 8 at 256.
+max_img_per_gpu: 16
+batch_size: 8
+num_workers: 3
+
+# ── Optimiser ──────────────────────────────────────────────────────────────
+# Upstream cscdnet recipe: Adam, lr 5e-4, no weight decay, warmup + cosine.
+lr: 5.0e-4
+weight_decay: 0.0
+grad_clip: 50.0
+
+# ── Schedule ───────────────────────────────────────────────────────────────
+epochs: 120
+warmup_frac: 0.05
+
+# ── Logging / checkpointing ────────────────────────────────────────────────
+log_every: 20
+save_every: ~
+val_every: 1
+save_top_k: 1
+early_stop_monitor: [f1]
+patience: 15
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-cscdnet_pscd

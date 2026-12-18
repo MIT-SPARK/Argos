@@ -1,0 +1,47 @@
+# Qualitative dump (stage 1) -- SceneDiff (zero-shot) on VSCD_new; run in the `scenediff` conda env.
+# Reuses cached predictions in runs/scenediff_zeroshot_cache/vscd; keep the dataset kwargs identical to that run,
+# since the cache is keyed by frame paths. stretch is a global resize, so it stays aligned.
+# Run: eval_cd.py --config config/qualitative/vscd/scenediff_env/scenediff.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: scenediff
+  repo_root: cd_baselines/scene_diff
+  config_path: cd_baselines/scene_diff/configs/scenediff_config.yml
+  cache_dir: runs/scenediff_zeroshot_cache/vscd
+  use_sam_cache: false        # do NOT enable — would write sam_masks.pkl into the dataset dir
+  reuse_predictions: true     # pull from the already-completed run's cache; no recompute
+  legacy_cache_fallback: true
+  seed: 42
+
+image_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: vscd
+      kwargs:
+        data_root: ./Data/VSCD_new
+        num_frames_fixed: 32
+        label_both_sessions: true
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: scenediff
+  display_name: "SceneDiff"
+  n_samples: 16
+  threshold: 0.5
+  overwrite: false

@@ -1,0 +1,57 @@
+# Tab. main (real-world generalization: SceneDiff, Argos-CD-real): vscdnet_finetune_real.
+# Evaluates checkpoints/release/baselines/vscdnet/finetune_real/model.pt (derived from the train config).
+model:
+  backbone_chunk: 2
+  bce_weight: 1.0
+  dice_weight: 1.0
+  grad_checkpointing: true
+  grad_checkpointing_feat: false
+  img_size: 512
+  local_k: 5
+  lr_schedule: constant
+  max_msp_len: 5
+  max_ref_cands_per_t: 6
+  name: vscd_trainable
+  num_frames_fixed: 16
+  pretrained_checkpoint: checkpoints/release/baselines/vscdnet/finetune_real/model.pt
+  sam_ckpt: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  sam_root: third_party/segment-anything
+  topk_ref_per_t: 4
+  train_both_directions: true
+  two_way_eval: true
+  use_at: true
+  use_cf: true
+  use_csp: true
+image_resolution: 512
+eval_resolution: 256
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/scenediff_data/scenediff_benchmark/data
+      num_frames_fixed: 16
+    name: scenediff
+  - kwargs:
+      data_root: Data/Argos_CD/real/test
+      num_frames_fixed: 16
+    name: argos_cd_real
+amp_dtype: float16
+batch_size: 8
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 2
+pin_memory: false
+pos_weight: 5.0
+prefetch_factor: 1
+use_wandb: true
+viz_samples: 2
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: real_world-vscdnet_finetune_real-eval

@@ -1,0 +1,44 @@
+# Qualitative dump (stage 1) -- C-3PO on VSCD_new.
+# Run: eval_cd.py --config config/qualitative/vscd/c3po.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: c3po_trainable
+  chunk_size: 32
+  mtf: iae
+  directions: both
+  pretrained_checkpoint: checkpoints/release/baselines/c3po/vscd/model.pt
+
+image_resolution: 256
+eval_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: vscd
+      kwargs:
+        data_root: ./Data/VSCD_new
+        num_frames_fixed: 32
+        label_both_sessions: true
+        use_view_match: true
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: c3po
+  display_name: "C-3PO"
+  n_samples: 16
+  threshold: 0.5
+  overwrite: false

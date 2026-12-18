@@ -1,0 +1,93 @@
+# SKIP_RUN
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): cscdnet_changesim.
+# The paper's weights for this row were trained with the upstream trainer instead;
+# see checkpoints/release/baselines/cscdnet/changesim/train_args.yaml.
+
+# CSCDNet (twin ImageNet ResNet18 encoders + correlation) via c3po_trainable, from scratch.
+# Needs the correlation_cuda extension (see cd_baselines/C-3PO/c3po/model/correlation_package).
+
+# ── Paths ──────────────────────────────────────────────────────────────────
+output_dir: ~               # where to save logs and checkpoints (null = auto-generate)
+resume: ~                # path to a checkpoint to resume from (null = fresh start)
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: c3po_trainable
+  model_name: cscdnet
+  # no pretrained_checkpoint -- from scratch
+  freeze_batchnorm: true   # both encoders are ImageNet-pretrained; matches
+                           # upstream C-3PO (freeze_BN_stat)
+  # The cscdnet factory ignores mtf/msf/num_classes.
+  # class_weight = frequency of the other class (train prior 8.46% change pixels); set per dataset.
+  class_weight: [0.0846, 0.9154]
+  directions: t1_only
+
+image_resolution: 512   # 8x64 -- cscdnet requires H,W divisible by 64
+eval_resolution: 512    # matches config/paired_cd/train/rscd_changesim.yaml's
+                        # convention for apples-to-apples metrics across the paper table
+
+# ── Datasets ───────────────────────────────────────────────────────────────
+# Square 512 (a multiple of 64, as cscdnet requires).
+train_data:
+  common_config:
+    split: train
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: ./Data/ChangeSimData
+        ignore_types: []
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      batch_size: 8
+      kwargs:
+        data_root: ./Data/ChangeSimData
+        ignore_types: []
+
+# ── Data loading ────────────────────────────────────────────────────────────
+# cscdnet is heavy (two encoders + a correlation volume); max_img_per_gpu 8 -> batch 4.
+max_img_per_gpu: 8
+batch_size: 4
+num_workers: 3
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+# pos_weight unused -- C3POPairedModel.build_loss uses model.class_weight
+
+# ── Optimiser ──────────────────────────────────────────────────────────────
+# Upstream cscdnet recipe: Adam, lr 5e-4, no weight decay, warmup + cosine.
+lr: 5.0e-4
+weight_decay: 0.0
+# C-3PO natively does no gradient clipping; a loose bound is the config-only
+# equivalent (clip_gradients() has no disable path). Tighten once real
+# train/grad_norm values are observed.
+grad_clip: 50.0
+
+# ── Schedule ───────────────────────────────────────────────────────────────
+epochs: 120
+warmup_frac: 0.05
+
+# ── Logging / checkpointing ────────────────────────────────────────────────
+log_every: 20
+save_every: ~
+val_every: 1
+save_top_k: 1
+early_stop_monitor: [f1]
+patience: 15
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-cscdnet_changesim

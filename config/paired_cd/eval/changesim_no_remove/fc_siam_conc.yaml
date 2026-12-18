@@ -1,0 +1,46 @@
+# ChangeSim (no-remove) eval: FC-Siam-conc trained on ChangeSim.
+# ignore_types: [2] drops "remove" changes from the metric (ChangeSim protocol in the paper).
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: c3po_trainable
+  model_name: fc_siam_conc
+  pretrained_checkpoint: checkpoints/release/baselines/fc_siam_conc/changesim/model.pt
+  freeze_batchnorm: false
+  directions: t1_only   # ChangeSim labels T1 (query/session B) only
+  class_weight: [0.0846, 0.9154]   # ChangeSim train prior; only affects reported val_bce
+
+# ── Data resolution ─────────────────────────────────────────────────────────
+image_resolution: 512
+eval_resolution: 512
+
+# ── Val dataset ─────────────────────────────────────────────────────────────
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: ./Data/ChangeSimData
+        ignore_types: [2]   # exclude "remove" changes from the metric
+
+# ── Data loading ────────────────────────────────────────────────────────────
+batch_size: 16
+num_workers: 4
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0  # unused -- C3POPairedModel.build_loss uses model.class_weight
+
+# ── Viz ────────────────────────────────────────────────────────────────────
+viz_samples: 8
+viz_seed: 42
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-fc_siam_conc-eval

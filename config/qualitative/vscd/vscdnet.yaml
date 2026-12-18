@@ -1,0 +1,62 @@
+# Qualitative dump (stage 1) -- VSCDNet on VSCD_new.
+# Run: eval_cd.py --config config/qualitative/vscd/vscdnet.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: vscd_trainable
+  sam_root: third_party/segment-anything
+  sam_ckpt: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  img_size: 512
+  num_frames_fixed: 32
+  backbone_chunk: 2
+  use_at: true
+  use_cf: true
+  use_csp: true
+  topk_ref_per_t: 4
+  max_ref_cands_per_t: 6
+  local_k: 5
+  max_msp_len: 5
+  grad_checkpointing: true
+  grad_checkpointing_feat: false
+  bce_weight: 1.0
+  dice_weight: 1.0
+  train_both_directions: true
+  two_way_eval: true
+  lr_schedule: constant
+  pretrained_checkpoint: checkpoints/release/baselines/vscdnet/vscd/model.pt
+
+image_resolution: 512
+eval_resolution: 256
+amp_dtype: float16
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: vscd
+      kwargs:
+        data_root: ./Data/VSCD_new
+        num_frames_fixed: 32
+        label_both_sessions: true
+
+batch_size: 1
+num_workers: 1
+pin_memory: false
+prefetch_factor: 1
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: vscdnet
+  display_name: "VSCDNet"
+  n_samples: 16
+  threshold: 0.5
+  overwrite: false

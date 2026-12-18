@@ -1,0 +1,80 @@
+# Tab. custom_cd (video SCD: Argos-CD-HSSD, Argos-CD-SceneSmith, VSCD): vscdnet_argos_cd_hssd.
+# Produced the released weights checkpoints/release/baselines/vscdnet/argos_cd_hssd/model.pt.
+model:
+  name: vscd_trainable
+  sam_root: third_party/segment-anything
+  sam_ckpt: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  img_size: 512
+  num_frames_fixed: 16
+  backbone_chunk: 2
+  use_at: true
+  use_cf: true
+  use_csp: true
+  topk_ref_per_t: 4
+  max_ref_cands_per_t: 6
+  local_k: 5
+  max_msp_len: 5
+  grad_checkpointing: true
+  grad_checkpointing_feat: false
+  bce_weight: 1.0
+  dice_weight: 1.0
+  train_both_directions: true
+  two_way_eval: true
+  lr_schedule: constant
+image_resolution: 512
+eval_resolution: 256
+train_data:
+  common_config:
+    split: train
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: true
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+  - name: argos_cd_hssd
+    kwargs:
+      data_root: Data/Argos_CD/hssd
+      num_frames_fixed: 16
+      window_size: 48
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+  - name: argos_cd_hssd
+    batch_size: 8
+    kwargs:
+      data_root: Data/Argos_CD/hssd
+      num_frames_fixed: 16
+      window_size: 48
+amp_dtype: float16
+image_nums:
+- 32
+max_img_per_gpu: 256
+batch_size: 8
+num_workers: 1
+pin_memory: false
+prefetch_factor: 1
+lr: 0.0001
+weight_decay: 0.05
+grad_clip: 1.0
+warmup_frac: 0.0
+epochs: 80
+val_every: 1
+early_stop_monitor:
+- loss
+- f1
+patience: 10
+log_every: 20
+save_top_k: 1
+final_eval: true
+viz_samples: 2
+use_wandb: true
+wandb_project: argos
+wandb_run_name: video_cd-vscdnet_argos_cd_hssd
+ddp_find_unused_parameters: false

@@ -1,0 +1,63 @@
+# Qualitative dump (stage 1) -- Ours (VSCD classic) on the 12-scene classic-VSCD subset used for O-SCD.
+# Native aspect ratio (no stretch) to match O-SCD's own geometry; same checkpoint as
+# config/vscd_classic/eval/oscd_subset_argos_vscd_classic.yaml.
+# Run: eval_cd.py --config config/qualitative/vscd_oscd/ours_vscd.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: argos
+  checkpoint: vggt_omega_1b_256_text.pt
+  pretrained_checkpoint: checkpoints/release/argos/vscd_classic/model.pt
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  camera_reader_type: mlp
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_use_residual: true
+
+image_resolution: 256
+eval_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: vscd
+      display_name: vscd_oscd
+      kwargs:
+        data_root: ./Data/VSCD
+        num_frames_fixed: 32
+        include_pairs:
+          - ["test_Vintage Room", 0, 1]
+          - ["test_Vintage Room", 1, 2]
+          - ["test_Vintage Room", 2, 3]
+          - ["test_Vintage Room", 4, 0]
+          - ["test_Vintage Room", 3, 4]
+          - ["test_Neoclassical Living 01", 0, 1]
+          - ["test_Neoclassical Living 01", 2, 3]
+          - ["test_ModernOffice", 2, 3]
+          - ["test_Modern BedRoom WVol3", 3, 4]
+          - ["test_Old House Interior", 4, 0]
+          - ["test_Old House Interior", 3, 4]
+          - ["test_Cozy House", 2, 3]
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: ours_vscd
+  display_name: "Ours (VSCD)"
+  n_samples: 12
+  threshold: 0.5
+  overwrite: false

@@ -1,0 +1,38 @@
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): fc_siam_conc_changesim.
+# Evaluates checkpoints/release/baselines/fc_siam_conc/changesim/model.pt (derived from the train config).
+model:
+  class_weight:
+  - 0.0846
+  - 0.9154
+  directions: t1_only
+  freeze_batchnorm: false
+  model_name: fc_siam_conc
+  name: c3po_trainable
+  pretrained_checkpoint: checkpoints/release/baselines/fc_siam_conc/changesim/model.pt
+image_resolution: 512
+eval_resolution: 512
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - batch_size: 16
+    kwargs:
+      data_root: ./Data/ChangeSimData
+      ignore_types: []
+    name: changesim
+batch_size: 16
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 3
+pos_weight: 5.0
+use_wandb: true
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: paired_cd-fc_siam_conc_changesim-eval

@@ -1,0 +1,45 @@
+# Qualitative dump (stage 1) -- RSCD on VSCD_new.
+# Run: eval_cd.py --config config/qualitative/vscd/rscd.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: rscd_trainable
+  resolution: 504
+  chunk_size: 32
+  pretrained_checkpoint: checkpoints/release/baselines/rscd/vscd/model.pt
+  directions: both
+
+image_resolution: 504
+eval_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 14
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: vscd
+      kwargs:
+        data_root: ./Data/VSCD_new
+        num_frames_fixed: 32
+        label_both_sessions: true
+        use_view_match: true
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: rscd
+  display_name: "RSCD"
+  n_samples: 16
+  threshold: 0.5
+  overwrite: false

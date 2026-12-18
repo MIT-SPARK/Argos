@@ -1,0 +1,45 @@
+# Qualitative dump (stage 1) -- Ours on VL-CMU-CD.
+# Run: eval_cd.py --config config/qualitative/vlcmucd/ours.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: argos
+  checkpoint: vggt_omega_1b_512.pt
+  pretrained_checkpoint: checkpoints/release/argos/vlcmucd/model.pt
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  camera_reader_type: mlp
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_use_residual: true
+
+image_resolution: 512
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: vlcmucd_binary
+      kwargs:
+        data_root: Data/VL-CMU-CD/VL-CMU-CD-binary255
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: ours
+  display_name: "Ours"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

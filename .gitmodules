@@ -1,0 +1,21 @@
+[submodule "cd_baselines/VSCD"]
+	path = cd_baselines/VSCD
+	url = https://github.com/MultyXu/VSCD.git
+[submodule "cd_baselines/C-3PO"]
+	path = cd_baselines/C-3PO
+	url = https://github.com/MultyXu/C-3PO.git
+[submodule "cd_baselines/RSCD"]
+	path = cd_baselines/RSCD
+	url = https://github.com/ChadLin9596/Robust-Scene-Change-Detection.git
+[submodule "third_party/salad"]
+	path = third_party/salad
+	url = https://github.com/Dominic101/salad.git
+[submodule "third_party/segment-anything"]
+	path = third_party/segment-anything
+	url = https://github.com/facebookresearch/segment-anything.git
+[submodule "third_party/Pi3"]
+	path = third_party/Pi3
+	url = https://github.com/yyfz/Pi3.git
+[submodule "third_party/dinov2"]
+	path = third_party/dinov2
+	url = https://github.com/facebookresearch/dinov2.git

@@ -1,0 +1,46 @@
+# Qualitative dump (stage 1) -- Ours on ArgosCDReal.
+# Run: eval_cd.py --config config/qualitative/argos_cd_real/ours.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: argos
+  checkpoint: vggt_omega_1b_256_text.pt
+  pretrained_checkpoint: checkpoints/release/argos/synthetic_only/model.pt
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  camera_reader_type: mlp
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_use_residual: true
+
+image_resolution: 256
+eval_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 16
+  dataset_specs:
+    - name: argos_cd_real
+      kwargs:
+        data_root: Data/Argos_CD/real/test
+        num_frames_fixed: 16
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: ours
+  display_name: "Ours"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

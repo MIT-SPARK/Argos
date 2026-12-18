@@ -1,0 +1,97 @@
+# Tab. main (real-world generalization: SceneDiff, Argos-CD-real): vscdnet_foundation.
+# Evaluates checkpoints/release/baselines/vscdnet/foundation/model.pt (derived from the train config).
+model:
+  backbone_chunk: 2
+  bce_weight: 1.0
+  dice_weight: 1.0
+  grad_checkpointing: true
+  grad_checkpointing_feat: false
+  img_size: 512
+  local_k: 5
+  lr_schedule: constant
+  max_msp_len: 5
+  max_ref_cands_per_t: 6
+  name: vscd_trainable
+  num_frames_fixed: 16
+  sam_ckpt: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  sam_root: third_party/segment-anything
+  topk_ref_per_t: 4
+  train_both_directions: true
+  two_way_eval: true
+  use_at: true
+  use_cf: true
+  use_csp: true
+  pretrained_checkpoint: checkpoints/release/baselines/vscdnet/foundation/model.pt
+image_resolution: 512
+eval_resolution: 256
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - batch_size: 32
+    kwargs:
+      data_root: ./Data/VL-CMU-CD/VL-CMU-CD-binary255
+    name: vlcmucd_binary
+  - batch_size: 32
+    kwargs:
+      data_root: ./Data/ChangeSimData
+      ignore_types:
+      - 2
+    name: changesim
+  - batch_size: 32
+    kwargs:
+      data_root: ./Data/PSCD/1024x224
+    name: pscd
+  - batch_size: 4
+    kwargs:
+      data_root: Data/scenediff_data/scenediff_benchmark/data
+      num_frames_fixed: 16
+    name: scenediff
+  - batch_size: 4
+    kwargs:
+      data_root: Data/Argos_CD/real/test
+      num_frames_fixed: 16
+    name: argos_cd_real
+  - batch_size: 4
+    kwargs:
+      data_root: Data/Argos_CD/hssd
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_hssd
+  - batch_size: 1
+    kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+    name: vscd
+  - batch_size: 4
+    kwargs:
+      data_root: Data/Argos_CD/scenesmith/house
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_scenesmith_house
+  - batch_size: 4
+    kwargs:
+      data_root: Data/Argos_CD/scenesmith/room
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_scenesmith_room
+amp_dtype: float16
+batch_size: 8
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 1
+pin_memory: false
+pos_weight: 5.0
+prefetch_factor: 1
+use_wandb: true
+viz_samples: 2
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: real_world-vscdnet_foundation-eval

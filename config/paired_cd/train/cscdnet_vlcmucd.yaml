@@ -1,0 +1,81 @@
+# SKIP_RUN
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): cscdnet_vlcmucd.
+# The paper's weights for this row were trained with the upstream trainer instead;
+# see checkpoints/release/baselines/cscdnet/vlcmucd/train_args.yaml.
+
+# CSCDNet (twin ImageNet ResNet18 encoders + correlation) via c3po_trainable, from scratch.
+# Needs the correlation_cuda extension (see cd_baselines/C-3PO/c3po/model/correlation_package).
+
+# ── Paths ──────────────────────────────────────────────────────────────────
+output_dir: ~
+resume: ~
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: c3po_trainable
+  model_name: cscdnet
+  # no pretrained_checkpoint -- from scratch
+  freeze_batchnorm: true   # both encoders are ImageNet-pretrained; matches
+                           # upstream C-3PO (freeze_BN_stat)
+  # The cscdnet factory ignores mtf/msf/num_classes.
+  # class_weight = frequency of the other class (train prior 6.45% change pixels); set per dataset.
+  class_weight: [0.0645, 0.9355]
+  directions: t0_only   # VL-CMU-CD labels T1 (session A) only; T2 has no GT
+
+image_resolution: 512   # 8x64 -- cscdnet requires H,W divisible by 64.
+                        # VL-CMU-CD resolves to exactly 512x512.
+# eval_resolution unset (512), as in argos_vlcmucd.yaml.
+
+# ── Datasets ───────────────────────────────────────────────────────────────
+train_data:
+  common_config:
+    split: train
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: false
+  dataset_specs:
+    - name: vlcmucd_binary
+      kwargs:
+        data_root: ./Data/VL-CMU-CD/VL-CMU-CD-binary255
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+  dataset_specs:
+    - name: vlcmucd_binary
+      batch_size: 8
+      kwargs:
+        data_root: ./Data/VL-CMU-CD/VL-CMU-CD-binary255
+
+# ── Data loading ────────────────────────────────────────────────────────────
+# cscdnet is heavy; max_img_per_gpu 8 -> batch 4.
+max_img_per_gpu: 8
+batch_size: 4
+num_workers: 3
+
+# ── Optimiser ──────────────────────────────────────────────────────────────
+# lr=5e-4 matches BOTH the fc_* C-3PO sibling configs AND upstream cscdnet's
+# native recipe (exp/sota/cscdnet_cmu.sh). Adam, beta1=0.9, no weight decay.
+lr: 5.0e-4
+weight_decay: 0.0
+grad_clip: 50.0
+
+# ── Schedule ───────────────────────────────────────────────────────────────
+epochs: 120
+warmup_frac: 0.05
+
+# ── Logging / checkpointing ────────────────────────────────────────────────
+log_every: 20
+save_every: ~
+val_every: 1
+save_top_k: 1
+early_stop_monitor: [f1]
+patience: 15
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-cscdnet_vlcmucd

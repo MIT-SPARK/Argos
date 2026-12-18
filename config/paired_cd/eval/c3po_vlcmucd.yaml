@@ -1,0 +1,45 @@
+# Tab. scd: C-3PO (released VL-CMU-CD checkpoint), eval only.
+# Square 256 input to match the checkpoint's training conditions.
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: c3po
+  baseline_checkpoint: ./cd_baselines/C-3PO/checkpoints/vgg16bn_id_4_deeplabv3_VL_CMU_CD.pth
+  model_type: vgg16bn_mtf_msf_deeplabv3
+  mtf: id
+  msf: 4
+  num_classes: 2
+  t0_target: True  # VL-CMU-CD labels are in slot 0 (T0)
+
+# ── Data resolution ─────────────────────────────────────────────────────────
+image_resolution: 512
+
+# ── Val dataset ─────────────────────────────────────────────────────────────
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1   # square target (512×512)
+    stretch: true           # resize full frame without center-crop, matching C-3PO's Resize((512,512))
+  dataset_specs:
+    - name: vlcmucd_binary
+      kwargs:
+        data_root: Data/VL-CMU-CD/VL-CMU-CD-binary255
+
+
+# ── Data loading ────────────────────────────────────────────────────────────
+batch_size: 16
+num_workers: 8
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0  # unused for binarized baselines (no change_logits)
+
+# ── Viz ────────────────────────────────────────────────────────────────────
+viz_samples: 8
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-c3po_vlcmucd-eval

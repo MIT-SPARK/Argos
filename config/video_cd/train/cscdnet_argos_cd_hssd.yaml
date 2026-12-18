@@ -1,0 +1,92 @@
+# Tab. custom_cd (video SCD: Argos-CD-HSSD, Argos-CD-SceneSmith, VSCD): cscdnet_argos_cd_hssd.
+# The paper's weights for this row were trained with the upstream trainer instead;
+# see checkpoints/release/baselines/cscdnet/argos_cd_hssd/train_args.yaml.
+# CSCDNet (twin ImageNet ResNet18 encoders + correlation) via c3po_trainable, from scratch.
+# Needs the correlation_cuda extension (see cd_baselines/C-3PO/c3po/model/correlation_package).
+
+# ── Paths ──────────────────────────────────────────────────────────────────
+output_dir: ~
+resume: ~
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: c3po_trainable
+  model_name: cscdnet
+  chunk_size: 4    # ~94M params + 441-ch correlation at stride 2 -> chunk
+                   # the N=32 pair batch aggressively (C-3PO uses 8-32 for
+                   # its 2x-lighter model)
+  # no pretrained_checkpoint -- from scratch
+  freeze_batchnorm: true   # both encoders are ImageNet-pretrained; matches
+                           # upstream C-3PO (freeze_BN_stat)
+  # The cscdnet factory ignores mtf/msf.
+  # class_weight = frequency of the other class (train prior 5.45% change pixels); set per dataset.
+  class_weight: [0.0545, 0.9455]
+  directions: both    # both sessions have real masks on Argos-CD-HSSD
+
+image_resolution: 256   # 4x64 -- cscdnet requires H,W divisible by 64
+eval_resolution: 256    # same metric resolution as argos_argos_cd_hssd.yaml
+
+# ── Datasets ───────────────────────────────────────────────────────────────
+# force_aspect_ratio=1/stretch=true resolves to an exact 256x256 (multiple
+# of 64 -- OK for cscdnet).
+train_data:
+  common_config:
+    split: train
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: true
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: argos_cd_hssd
+      kwargs:
+        data_root: Data/Argos_CD/hssd
+        num_frames_fixed: 16
+        window_size: 48
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: argos_cd_hssd
+      batch_size: 1
+      kwargs:
+        data_root: Data/Argos_CD/hssd
+        num_frames_fixed: 16
+        window_size: 48
+
+# ── Data loading ────────────────────────────────────────────────────────────
+# Batch 1 at N=32 (image_nums [32]), chunk_size 4.
+max_img_per_gpu: 32
+image_nums: [32]
+video_inside_random: false
+batch_size: 1
+num_workers: 2
+
+# ── Optimiser ──────────────────────────────────────────────────────────────
+# lr 1e-4 like the other video-dataset baselines (upstream uses 5e-4); Adam, no weight decay.
+lr: 1.0e-4
+weight_decay: 0.0
+grad_clip: 50.0
+
+# ── Schedule ───────────────────────────────────────────────────────────────
+epochs: 70
+warmup_frac: 0.05
+
+# ── Logging / checkpointing ────────────────────────────────────────────────
+log_every: 20
+save_every: ~
+val_every: 1
+save_top_k: 1
+early_stop_monitor: [f1]
+patience: 10
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: video_cd-cscdnet_argos_cd_hssd

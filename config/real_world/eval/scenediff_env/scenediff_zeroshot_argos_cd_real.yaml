@@ -1,0 +1,35 @@
+# Table 2 row: SceneDiff (zero-shot). Settings copied from runs/eval/run-20260910_161400-d5eocfiu_scenediff-zeroshot-argos_cd_real.
+# Printed (old 8-scene ArgosCDReal): static 95.5 change 19.49 mIoU 57.5 F1 36.9
+# Run in the `scenediff` conda env. Reuses cached predictions; only new scenes are computed.
+model:
+  cache_dir: runs/scenediff_zeroshot_cache/scenediff
+  config_path: cd_baselines/scene_diff/configs/scenediff_config.yml
+  name: scenediff
+  repo_root: cd_baselines/scene_diff
+  reuse_predictions: true
+  seed: 42
+  use_sam_cache: false
+  legacy_cache_fallback: true
+image_resolution: 256
+eval_resolution: 256
+amp_dtype: auto
+val_data:
+  common_config:
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+  dataset_specs:
+  - name: argos_cd_real
+    batch_size: 1
+    kwargs:
+      data_root: Data/Argos_CD/real/test
+      num_frames_fixed: 16
+batch_size: 1
+num_workers: 4
+pos_weight: 5.0
+viz_samples: 8
+viz_seed: 42
+use_wandb: true
+wandb_project: argos
+wandb_run_name: real_world-scenediff_zeroshot_argos_cd_real-eval

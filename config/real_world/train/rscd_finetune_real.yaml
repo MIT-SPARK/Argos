@@ -1,0 +1,80 @@
+# Tab. main (real-world generalization: SceneDiff, Argos-CD-real): rscd_finetune_real.
+# Produced the released weights checkpoints/release/baselines/rscd/finetune_real/model.pt.
+model:
+  chunk_size: 32
+  class_weight:
+  - 0.0284
+  - 0.9716
+  directions: both
+  name: rscd_trainable
+  pretrained_checkpoint: checkpoints/release/baselines/rscd/argos_cd_hssd/model.pt
+  resolution: 504
+image_resolution: 504
+eval_resolution: 256
+train_data:
+  common_config:
+    color_jitter: true
+    force_aspect_ratio: 1
+    horizontal_flip: true
+    patch_size: 14
+    random_order_swap: true
+    split: train
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/scenediff_data/scenediff_benchmark/data
+      num_frames_fixed: 16
+      use_view_match: true
+    name: scenediff
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    patch_size: 14
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/scenediff_data/scenediff_benchmark/data
+      num_frames_fixed: 16
+      use_view_match: true
+    name: scenediff
+  - kwargs:
+      data_root: Data/Argos_CD/real/test
+      num_frames_fixed: 16
+      use_view_match: true
+    name: argos_cd_real
+batch_size: 3
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- f1
+epochs: 50
+exp_name: null
+final_eval: true
+grad_clip: 50.0
+image_nums:
+- 32
+log_every: 20
+lr: 0.0001
+max_img_per_gpu: 96
+num_workers: 3
+patience: 10
+pos_weight: 5.0
+save_every: null
+save_top_k: 1
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: false
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: real_world-rscd_finetune_real
+warmup_frac: 0.05
+weight_decay: 0.0

@@ -1,0 +1,47 @@
+# Appendix O-SCD comparison: Argos (finetune_real) on the same 12-scene VSCD subset and geometry
+# as oscd_subset_argos_vscd_classic.yaml; model block copied from its train_config.yaml.
+
+model:
+  name: argos
+  checkpoint: vggt_omega_1b_256_text.pt
+  pretrained_checkpoint: checkpoints/release/argos/finetune_real/model.pt
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  camera_reader_type: mlp
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_use_residual: true
+
+image_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+  dataset_specs:
+    - name: vscd
+      kwargs:
+        data_root: ./Data/VSCD
+        num_frames_fixed: 32
+        include_pairs:
+          - ["test_Vintage Room", 0, 1]
+          - ["test_Vintage Room", 1, 2]
+          - ["test_Vintage Room", 2, 3]
+          - ["test_Vintage Room", 4, 0]
+          - ["test_Vintage Room", 3, 4]
+          - ["test_Neoclassical Living 01", 0, 1]
+          - ["test_Neoclassical Living 01", 2, 3]
+          - ["test_ModernOffice", 2, 3]
+          - ["test_Modern BedRoom WVol3", 3, 4]
+          - ["test_Old House Interior", 4, 0]
+          - ["test_Old House Interior", 3, 4]
+          - ["test_Cozy House", 2, 3]
+
+batch_size: 1
+num_workers: 4
+pos_weight: 5.0
+viz_samples: 4
+use_wandb: false

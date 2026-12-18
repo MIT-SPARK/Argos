@@ -1,0 +1,69 @@
+# Tab. architecture_ablation (PSCD, VSCD): pscd_bare.
+# Produced the released weights checkpoints/release/argos_ablation/arch_pscd/bare/model.pt.
+model:
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_type: null
+  camera_reader_use_residual: true
+  checkpoint: vggt_omega_1b_256_text.pt
+  name: argos
+  unfreeze_all: false
+  enable_inter_session_attn: false
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+image_resolution: 256
+eval_resolution: 224
+train_data:
+  common_config:
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: true
+    split: train
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/PSCD/1024x224
+    name: pscd
+val_data:
+  common_config:
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+  dataset_specs:
+  - batch_size: 64
+    kwargs:
+      data_root: ./Data/PSCD/1024x224
+    name: pscd
+amp_dtype: auto
+batch_size: 64
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- f1
+epochs: 50
+exp_name: null
+final_eval: true
+grad_clip: 1.0
+image_nums: null
+log_every: 20
+lr: 5.0e-05
+max_img_per_gpu: 64
+num_workers: 2
+patience: 10
+pin_memory: true
+pos_weight: 2.5
+prefetch_factor: 2
+save_every: null
+save_top_k: 1
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: false
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: ablation_architecture-pscd_bare
+warmup_frac: 0.05
+weight_decay: 0.05

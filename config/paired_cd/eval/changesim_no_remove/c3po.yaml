@@ -1,0 +1,48 @@
+# ChangeSim (no-remove) eval: C-3PO (released checkpoint).
+# ignore_types: [2] drops "remove" changes from the metric (ChangeSim protocol in the paper).
+# Square 256 input to match the checkpoint.
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: c3po
+  baseline_checkpoint: cd_baselines/C-3PO/checkpoints/resnet18_iade_4_deeplabv3_ChangeSim_Binary.pth
+  model_type: resnet18_mtf_msf_deeplabv3
+  mtf: iade
+  msf: 4
+  num_classes: 2
+  t0_target: false  # ChangeSim labels are in slot 1 (T1/query frame)
+
+# ── Data resolution ─────────────────────────────────────────────────────────
+image_resolution: 256
+eval_resolution: 512
+
+# ── Val dataset ─────────────────────────────────────────────────────────────
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1   # square target (256×256)
+    stretch: true           # resize full frame without center-crop, matching C-3PO's Resize((256,256))
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: ./Data/ChangeSimData
+        ignore_types: [2]   # exclude "remove" changes from the metric
+
+# ── Data loading ────────────────────────────────────────────────────────────
+batch_size: 16
+num_workers: 4
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0  # unused for eval-only baselines (no change_logits)
+
+# ── Viz ────────────────────────────────────────────────────────────────────
+viz_samples: 8
+viz_seed: 42
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-c3po-eval

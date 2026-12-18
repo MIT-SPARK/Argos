@@ -1,0 +1,76 @@
+# Qualitative dump (stage 1) -- VSCDNet (classic VSCD, single direction) on the O-SCD 12-scene subset.
+# Query session only, like O-SCD (reference slots render as "n/a"). img_size 512 must match the checkpoint.
+# Run: eval_cd.py --config config/qualitative/vscd_oscd/vscdnet.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: vscd_trainable
+  sam_root: third_party/segment-anything
+  sam_ckpt: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  img_size: 512
+  num_frames_fixed: 32
+  backbone_chunk: 2
+  use_at: true
+  use_cf: true
+  use_csp: true
+  topk_ref_per_t: 4
+  max_ref_cands_per_t: 6
+  local_k: 5
+  max_msp_len: 5
+  grad_checkpointing: true
+  grad_checkpointing_feat: false
+  bce_weight: 1.0
+  dice_weight: 1.0
+  train_both_directions: false
+  two_way_eval: false
+  lr_schedule: constant
+  pretrained_checkpoint: checkpoints/release/baselines/vscdnet/vscd_classic/model.pt
+
+image_resolution: 512
+eval_resolution: 256
+amp_dtype: float16
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: vscd
+      display_name: vscd_oscd
+      kwargs:
+        data_root: ./Data/VSCD
+        num_frames_fixed: 32
+        include_pairs:
+          - ["test_Vintage Room", 0, 1]
+          - ["test_Vintage Room", 1, 2]
+          - ["test_Vintage Room", 2, 3]
+          - ["test_Vintage Room", 4, 0]
+          - ["test_Vintage Room", 3, 4]
+          - ["test_Neoclassical Living 01", 0, 1]
+          - ["test_Neoclassical Living 01", 2, 3]
+          - ["test_ModernOffice", 2, 3]
+          - ["test_Modern BedRoom WVol3", 3, 4]
+          - ["test_Old House Interior", 4, 0]
+          - ["test_Old House Interior", 3, 4]
+          - ["test_Cozy House", 2, 3]
+
+batch_size: 1
+num_workers: 1
+pin_memory: false
+prefetch_factor: 1
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: vscdnet
+  display_name: "VSCDNet"
+  n_samples: 12
+  threshold: 0.5
+  overwrite: false

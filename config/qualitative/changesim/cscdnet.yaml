@@ -1,0 +1,43 @@
+# Qualitative dump (stage 1) -- CSCDNet on ChangeSim.
+# Run: eval_cd.py --config config/qualitative/changesim/cscdnet.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: c3po_trainable
+  model_name: cscdnet
+  chunk_size: 4
+  freeze_batchnorm: true
+  directions: t1_only
+  pretrained_checkpoint: checkpoints/release/baselines/cscdnet/changesim/model.pt
+
+image_resolution: 512
+eval_resolution: 512
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: Data/ChangeSimData
+        ignore_types: []
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: cscdnet
+  display_name: "CSCDNet"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

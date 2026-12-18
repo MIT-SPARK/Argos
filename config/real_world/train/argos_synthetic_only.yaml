@@ -1,0 +1,148 @@
+# Tab. main (real-world generalization: SceneDiff, Argos-CD-real): argos_synthetic_only.
+# Produced the released weights checkpoints/release/argos/synthetic_only/model.pt.
+model:
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_type: mlp
+  camera_reader_use_residual: true
+  checkpoint: vggt_omega_1b_256_text.pt
+  name: argos
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+image_resolution: 256
+eval_resolution: 256
+train_data:
+  aspect_ratio_range:
+  - 0.5
+  - 2.0
+  common_config:
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: true
+    split: train
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/ChangeSimData
+      ignore_types:
+      - 2
+    name: changesim
+  - kwargs:
+      data_root: ./Data/PSCD/1024x224
+    name: pscd
+  - kwargs:
+      data_root: ./Data/VL-CMU-CD/VL-CMU-CD-binary255
+    name: vlcmucd_binary
+  - kwargs:
+      data_root: ./Data/ChangeSimData
+      ignore_types:
+      - 2
+    name: changesim
+  - kwargs:
+      data_root: Data/Argos_CD/hssd
+      random_window: true
+    name: argos_cd_hssd
+  - kwargs:
+      data_root: ./Data/VSCD_new
+      num_frames_fixed: 32
+    name: vscd
+  - kwargs:
+      data_root: Data/Argos_CD/scenesmith/house
+      random_window: true
+    name: argos_cd_scenesmith_house
+  - kwargs:
+      data_root: Data/Argos_CD/scenesmith/room
+      random_window: true
+    name: argos_cd_scenesmith_room
+val_data:
+  common_config:
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+  dataset_specs:
+  - batch_size: 32
+    kwargs:
+      data_root: ./Data/VL-CMU-CD/VL-CMU-CD-binary255
+    name: vlcmucd_binary
+  - batch_size: 32
+    kwargs:
+      data_root: ./Data/ChangeSimData
+      ignore_types:
+      - 2
+    name: changesim
+  - batch_size: 32
+    kwargs:
+      data_root: ./Data/PSCD/1024x224
+    name: pscd
+  - batch_size: 1
+    kwargs:
+      data_root: Data/scenediff_data/scenediff_benchmark/data
+      num_frames_fixed: 16
+      split: train
+    name: scenediff
+  - batch_size: 1
+    kwargs:
+      data_root: Data/Argos_CD/real/test
+      num_frames_fixed: 16
+    name: argos_cd_real
+  - batch_size: 4
+    kwargs:
+      data_root: Data/Argos_CD/hssd
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_hssd
+  - batch_size: 1
+    kwargs:
+      data_root: ./Data/VSCD_new
+      num_frames_fixed: 32
+    name: vscd
+  - batch_size: 4
+    kwargs:
+      data_root: Data/Argos_CD/scenesmith/house
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_scenesmith_house
+  - batch_size: 4
+    kwargs:
+      data_root: Data/Argos_CD/scenesmith/room
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_scenesmith_room
+batch_size: 2
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- f1
+epochs: 50
+exp_name: null
+final_eval: true
+grad_clip: 1.0
+image_nums:
+- 2
+- 8
+- 16
+- 32
+- 48
+- 64
+log_every: 20
+lr: 5.0e-05
+max_img_per_gpu: 64
+num_workers: 2
+patience: 10
+pos_weight: 5.0
+save_every: null
+save_top_k: 5
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: false
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: real_world-argos_synthetic_only
+warmup_frac: 0.05
+weight_decay: 0.05

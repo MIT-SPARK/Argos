@@ -1,0 +1,86 @@
+# Appendix: original VSCD benchmark (Tab. original_vscd): argos_vscd_classic_strata.
+# Evaluates checkpoints/release/argos/vscd_classic_strata/model.pt on the full classic VSCD test
+# set and on each stratum (per-image macro F1 is the table's frame-wise F1).
+model:
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_type: mlp
+  camera_reader_use_residual: true
+  checkpoint: vggt_omega_1b_256_text.pt
+  name: argos
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  pretrained_checkpoint: checkpoints/release/argos/vscd_classic_strata/model.pt
+image_resolution: 256
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - name: vscd
+    display_name: vscd
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+  - name: vscd
+    display_name: vscd-video_length-low
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+      video_length: low
+  - name: vscd
+    display_name: vscd-video_length-mid
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+      video_length: mid
+  - name: vscd
+    display_name: vscd-video_length-high
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+      video_length: high
+  - name: vscd
+    display_name: vscd-graphic_level-mid
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+      graphic_level: mid
+  - name: vscd
+    display_name: vscd-graphic_level-high
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+      graphic_level: high
+  - name: vscd
+    display_name: vscd-object_changes-low
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+      object_changes: low
+  - name: vscd
+    display_name: vscd-object_changes-mid
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+      object_changes: mid
+  - name: vscd
+    display_name: vscd-object_changes-high
+    kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+      object_changes: high
+batch_size: 1
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 2
+pos_weight: 5.0
+use_wandb: true
+wandb_project: argos
+wandb_run_name: vscd_classic-argos_vscd_classic_strata-eval

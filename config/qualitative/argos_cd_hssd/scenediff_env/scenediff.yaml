@@ -1,0 +1,45 @@
+# Qualitative dump (stage 1) -- SceneDiff (zero-shot) on Argos-CD-HSSD; run in the `scenediff` conda env.
+# Reuses cached predictions in runs/scenediff_zeroshot_cache/argos_cd_hssd; keep the dataset kwargs identical to that run,
+# since the cache is keyed by frame paths. stretch is a global resize, so it stays aligned.
+# Run: eval_cd.py --config config/qualitative/argos_cd_hssd/scenediff_env/scenediff.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: scenediff
+  repo_root: cd_baselines/scene_diff
+  config_path: cd_baselines/scene_diff/configs/scenediff_config.yml
+  cache_dir: runs/scenediff_zeroshot_cache/argos_cd_hssd
+  use_sam_cache: false        # do NOT enable — would write sam_masks.pkl into the dataset dir
+  reuse_predictions: true     # pull from the already-completed run's cache; no recompute
+  legacy_cache_fallback: false
+  seed: 42
+
+image_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+  dataset_specs:
+    - name: argos_cd_hssd
+      kwargs:
+        data_root: Data/Argos_CD/hssd
+        num_frames_fixed: 16
+        window_size: 48
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: scenediff
+  display_name: "SceneDiff"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

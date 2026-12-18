@@ -1,0 +1,43 @@
+# Qualitative dump (stage 1) -- RSCD on ChangeSim.
+# Run: eval_cd.py --config config/qualitative/changesim/rscd.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: rscd_trainable
+  resolution: 504
+  chunk_size: 32
+  pretrained_checkpoint: checkpoints/release/baselines/rscd/changesim/model.pt
+  directions: t1_only
+
+image_resolution: 504
+eval_resolution: 512
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 14
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: Data/ChangeSimData
+        ignore_types: []
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: rscd
+  display_name: "RSCD"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

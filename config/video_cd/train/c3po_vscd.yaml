@@ -1,0 +1,79 @@
+# Tab. custom_cd (video SCD: Argos-CD-HSSD, Argos-CD-SceneSmith, VSCD): c3po_vscd.
+# Produced the released weights checkpoints/release/baselines/c3po/vscd/model.pt.
+model:
+  chunk_size: 32
+  class_weight:
+  - 0.0507
+  - 0.9493
+  directions: both
+  mtf: iae
+  name: c3po_trainable
+  pretrained_checkpoint: cd_baselines/C-3PO/checkpoints/resnet18_iade_4_deeplabv3_ChangeSim_Binary.pth
+image_resolution: 256
+eval_resolution: 256
+train_data:
+  common_config:
+    color_jitter: true
+    force_aspect_ratio: 1
+    horizontal_flip: true
+    random_order_swap: true
+    split: train
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+      use_view_match: true
+    name: vscd
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - batch_size: 1
+    kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+      use_view_match: true
+    name: vscd
+amp_dtype: auto
+batch_size: 2
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- f1
+epochs: 70
+exp_name: null
+final_eval: true
+grad_clip: 50.0
+image_nums:
+- 64
+log_every: 20
+lr: 0.0002
+max_img_per_gpu: 128
+num_workers: 2
+patience: 12
+pin_memory: true
+pos_weight: 5.0
+prefetch_factor: 2
+save_every: null
+save_top_k: 1
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: false
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: video_cd-c3po_vscd
+warmup_frac: 0.05
+weight_decay: 0.0

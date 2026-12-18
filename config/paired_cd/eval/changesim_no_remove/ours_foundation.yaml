@@ -1,0 +1,50 @@
+# ChangeSim (no-remove) eval: Argos foundation model.
+# ignore_types: [2] drops "remove" changes from the metric (ChangeSim protocol in the paper).
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: argos
+  checkpoint: vggt_omega_1b_256_text.pt   # base pretrained backbone
+  pretrained_checkpoint: checkpoints/release/argos/foundation/model.pt
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  camera_reader_type: mlp
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_use_residual: true
+
+# ── Data resolution ─────────────────────────────────────────────────────────
+image_resolution: 256
+eval_resolution: 512
+
+# ── Val dataset ─────────────────────────────────────────────────────────────
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: ./Data/ChangeSimData
+        ignore_types: [2]   # exclude "remove" changes from the metric
+
+# ── Data loading ────────────────────────────────────────────────────────────
+batch_size: 8
+num_workers: 4
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0
+
+# ── Viz ────────────────────────────────────────────────────────────────────
+viz_samples: 8
+viz_seed: 42
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-ours_foundation-eval

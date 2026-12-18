@@ -1,0 +1,41 @@
+# Qualitative dump (stage 1) -- CSCDNet on PSCD.
+# Run: eval_cd.py --config config/qualitative/pscd/cscdnet.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: c3po_trainable
+  model_name: cscdnet
+  chunk_size: 4
+  freeze_batchnorm: true
+  directions: t0_only
+  query_slot: first   # trained with C-3PO's trainer, which feeds [t0, t1] and the t0 mask
+  pretrained_checkpoint: checkpoints/release/baselines/cscdnet/pscd/model.pt
+
+image_resolution: 256
+eval_resolution: 224
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+  dataset_specs:
+    - name: pscd
+      kwargs:
+        data_root: ./Data/PSCD/1024x224
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: cscdnet
+  display_name: "CSCDNet"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

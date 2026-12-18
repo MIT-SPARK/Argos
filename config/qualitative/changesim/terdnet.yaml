@@ -1,0 +1,47 @@
+# SKIP_RUN: TERDNet is coming soon (its code and weights are not released yet).
+# Qualitative dump (stage 1) -- TERDNet on ChangeSim.
+# Run: eval_cd.py --config config/qualitative/changesim/terdnet.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: terdnet_trainable
+  fusion_type: ours
+  decoder_iters: 5
+  chunk_size: 4
+  query_slot: last
+  directions: t1_only
+  sam_checkpoint: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  pretrained_checkpoint: checkpoints/release/baselines/terdnet/changesim/model.pt
+
+image_resolution: 512
+eval_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 16
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: Data/ChangeSimData
+        ignore_types: []
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: terdnet
+  display_name: "TERDNet"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

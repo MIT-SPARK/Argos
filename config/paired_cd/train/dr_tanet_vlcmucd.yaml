@@ -1,0 +1,64 @@
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): dr_tanet_vlcmucd.
+# Produced the released weights checkpoints/release/baselines/dr_tanet/vlcmucd/model.pt.
+model:
+  class_weight:
+  - 0.0645
+  - 0.9355
+  directions: t0_only
+  freeze_batchnorm: true
+  model_name: dr_tanet_resnet18
+  name: c3po_trainable
+image_resolution: 512
+eval_resolution: 512
+train_data:
+  common_config:
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: false
+    split: train
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VL-CMU-CD/VL-CMU-CD-binary255
+    name: vlcmucd_binary
+val_data:
+  common_config:
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+  dataset_specs:
+  - batch_size: 16
+    kwargs:
+      data_root: ./Data/VL-CMU-CD/VL-CMU-CD-binary255
+    name: vlcmucd_binary
+batch_size: 16
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- f1
+epochs: 50
+exp_name: null
+final_eval: true
+grad_clip: 50.0
+image_nums: null
+log_every: 20
+lr: 0.0001
+max_img_per_gpu: 16
+num_workers: 3
+patience: 8
+pos_weight: 5.0
+save_every: null
+save_top_k: 1
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: false
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: paired_cd-dr_tanet_vlcmucd
+warmup_frac: 0.05
+weight_decay: 0.0

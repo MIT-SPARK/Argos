@@ -1,0 +1,44 @@
+# Tab. main (real-world generalization: SceneDiff, Argos-CD-real): c3po_finetune_real.
+# Evaluates checkpoints/release/baselines/c3po/finetune_real/model.pt (derived from the train config).
+model:
+  chunk_size: 32
+  class_weight:
+  - 0.0284
+  - 0.9716
+  directions: both
+  mtf: iae
+  name: c3po_trainable
+  pretrained_checkpoint: checkpoints/release/baselines/c3po/finetune_real/model.pt
+image_resolution: 256
+eval_resolution: 256
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    patch_size: 14
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/scenediff_data/scenediff_benchmark/data
+      num_frames_fixed: 16
+      use_view_match: true
+    name: scenediff
+  - kwargs:
+      data_root: Data/Argos_CD/real/test
+      num_frames_fixed: 16
+      use_view_match: true
+    name: argos_cd_real
+batch_size: 3
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 3
+pos_weight: 5.0
+use_wandb: true
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: real_world-c3po_finetune_real-eval

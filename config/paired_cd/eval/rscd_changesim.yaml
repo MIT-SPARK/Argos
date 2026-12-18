@@ -1,0 +1,38 @@
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): rscd_changesim.
+# Evaluates checkpoints/release/baselines/rscd/changesim/model.pt (derived from the train config).
+model:
+  chunk_size: 32
+  class_weight:
+  - 0.0846
+  - 0.9154
+  name: rscd_trainable
+  pretrained_checkpoint: checkpoints/release/baselines/rscd/changesim/model.pt
+  resolution: 504
+image_resolution: 512
+eval_resolution: 512
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    patch_size: 14
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - batch_size: 20
+    kwargs:
+      data_root: ./Data/ChangeSimData
+      ignore_types: []
+    name: changesim
+batch_size: 3
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 3
+pos_weight: 5.0
+use_wandb: true
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: paired_cd-rscd_changesim-eval

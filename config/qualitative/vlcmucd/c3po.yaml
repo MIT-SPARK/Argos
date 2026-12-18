@@ -1,0 +1,42 @@
+# Qualitative dump (stage 1) -- C-3PO on VL-CMU-CD.
+# Run: eval_cd.py --config config/qualitative/vlcmucd/c3po.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: c3po
+  baseline_checkpoint: cd_baselines/C-3PO/checkpoints/vgg16bn_id_4_deeplabv3_VL_CMU_CD.pth
+  model_type: vgg16bn_mtf_msf_deeplabv3
+  mtf: id
+  msf: 4
+  num_classes: 2
+  t0_target: true
+
+image_resolution: 512
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: vlcmucd_binary
+      kwargs:
+        data_root: Data/VL-CMU-CD/VL-CMU-CD-binary255
+
+batch_size: 1
+num_workers: 4
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: c3po
+  display_name: "C-3PO"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

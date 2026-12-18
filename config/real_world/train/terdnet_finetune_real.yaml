@@ -1,0 +1,88 @@
+# SKIP_RUN: TERDNet is coming soon (its code and weights are not released yet).
+# Tab. main (real-world generalization: SceneDiff, Argos-CD-real): terdnet_finetune_real.
+# Produced the released weights checkpoints/release/baselines/terdnet/finetune_real/model.pt.
+model:
+  chunk_size: 4
+  class_weight:
+  - 0.0284
+  - 0.9716
+  decoder_iters: 5
+  deep_supervision: true
+  directions: both
+  fusion_type: ours
+  name: terdnet_trainable
+  pretrained_checkpoint: cd_baselines/TERDNet/checkpoints/terdnet_hssd.pth
+  query_slot: last
+  sam_checkpoint: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+image_resolution: 512
+eval_resolution: 256
+train_data:
+  common_config:
+    color_jitter: true
+    force_aspect_ratio: 1
+    horizontal_flip: true
+    patch_size: 16
+    random_order_swap: true
+    split: train
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/scenediff_data/scenediff_benchmark/data
+      num_frames_fixed: 16
+      use_view_match: true
+    name: scenediff
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    patch_size: 16
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/scenediff_data/scenediff_benchmark/data
+      num_frames_fixed: 16
+      use_view_match: true
+    name: scenediff
+  - kwargs:
+      data_root: Data/Argos_CD/real/test
+      num_frames_fixed: 16
+      use_view_match: true
+    name: argos_cd_real
+amp_dtype: auto
+batch_size: 1
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- f1
+epochs: 50
+exp_name: null
+final_eval: true
+grad_clip: 50.0
+image_nums:
+- 32
+log_every: 20
+lr: 0.0001
+max_img_per_gpu: 64
+num_workers: 2
+patience: 10
+pin_memory: false
+pos_weight: 5.0
+prefetch_factor: 1
+save_every: null
+save_top_k: 1
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: true
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: real_world-terdnet_finetune_real
+warmup_frac: 0.05
+weight_decay: 0.0

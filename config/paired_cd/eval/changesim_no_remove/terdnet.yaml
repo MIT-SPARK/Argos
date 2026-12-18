@@ -1,0 +1,51 @@
+# SKIP_RUN: TERDNet is coming soon (its code and weights are not released yet).
+# ChangeSim (no-remove) eval: TERDNet (collaborator checkpoint).
+# ignore_types: [2] drops "remove" changes from the metric (ChangeSim protocol in the paper).
+# Scored at eval_resolution 512 like the other rows; needs the SAM ViT-B checkpoint on disk.
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: terdnet_trainable
+  fusion_type: ours
+  decoder_iters: 5
+  chunk_size: 4
+  query_slot: last
+  directions: t1_only   # ChangeSim labels T1 (query/session B) only
+  sam_checkpoint: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  pretrained_checkpoint: checkpoints/release/baselines/terdnet/changesim/model.pt
+
+# ── Data resolution ─────────────────────────────────────────────────────────
+image_resolution: 512
+eval_resolution: 512   # raised from TERDNet's usual 256 for an apples-to-apples table
+
+# ── Val dataset ─────────────────────────────────────────────────────────────
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 16
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: changesim
+      kwargs:
+        data_root: ./Data/ChangeSimData
+        ignore_types: [2]   # exclude "remove" changes from the metric
+
+# ── Data loading ────────────────────────────────────────────────────────────
+batch_size: 4
+num_workers: 4
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0   # unused -- TERDNetPairedModel.build_loss uses Seq_Bicriterion
+
+# ── Viz ────────────────────────────────────────────────────────────────────
+viz_samples: 8
+viz_seed: 42
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-terdnet-eval

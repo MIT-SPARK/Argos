@@ -1,0 +1,43 @@
+# Tab. custom_cd (video SCD: Argos-CD-HSSD, Argos-CD-SceneSmith, VSCD): c3po_vscd.
+# Evaluates checkpoints/release/baselines/c3po/vscd/model.pt (derived from the train config).
+model:
+  chunk_size: 32
+  class_weight:
+  - 0.0507
+  - 0.9493
+  directions: both
+  mtf: iae
+  name: c3po_trainable
+  pretrained_checkpoint: checkpoints/release/baselines/c3po/vscd/model.pt
+image_resolution: 256
+eval_resolution: 256
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - batch_size: 1
+    kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+      use_view_match: true
+    name: vscd
+amp_dtype: auto
+batch_size: 2
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 2
+pin_memory: true
+pos_weight: 5.0
+prefetch_factor: 2
+use_wandb: true
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: video_cd-c3po_vscd-eval

@@ -1,0 +1,51 @@
+# Table 2 row: VSCDNet. Settings copied from runs/eval/run-20260904_111745-r2sq0u7w_vscdnet-from-vscd_new-256@256.
+# Printed (old 8-scene ArgosCDReal): static 91.06 change 7.26 mIoU 49.16 F1 12.91
+model:
+  backbone_chunk: 2
+  bce_weight: 1.0
+  dice_weight: 1.0
+  grad_checkpointing: true
+  grad_checkpointing_feat: false
+  img_size: 512
+  local_k: 5
+  lr_schedule: constant
+  max_msp_len: 5
+  max_ref_cands_per_t: 6
+  name: vscd_trainable
+  num_frames_fixed: 32
+  pretrained_checkpoint: checkpoints/release/baselines/vscdnet/vscd/model.pt
+  sam_ckpt: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  sam_root: third_party/segment-anything
+  topk_ref_per_t: 4
+  train_both_directions: false
+  two_way_eval: true
+  use_at: true
+  use_cf: true
+  use_csp: true
+image_resolution: 512
+eval_resolution: 256
+amp_dtype: auto
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    patch_size: 16
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - name: argos_cd_real
+    batch_size: 1
+    kwargs:
+      data_root: Data/Argos_CD/real/test
+      num_frames_fixed: 16
+      use_view_match: true
+batch_size: 1
+num_workers: 4
+pos_weight: 5.0
+viz_samples: 8
+viz_seed: 42
+use_wandb: true
+wandb_project: argos
+wandb_run_name: real_world-vscdnet-eval

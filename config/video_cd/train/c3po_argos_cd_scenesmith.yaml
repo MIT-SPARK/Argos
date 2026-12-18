@@ -1,0 +1,85 @@
+# Tab. custom_cd (video SCD: Argos-CD-HSSD, Argos-CD-SceneSmith, VSCD): c3po_argos_cd_scenesmith.
+# Produced the released weights checkpoints/release/baselines/c3po/argos_cd_scenesmith/model.pt.
+model:
+  chunk_size: 32
+  class_weight:
+  - 0.042
+  - 0.958
+  directions: both
+  mtf: iae
+  name: c3po_trainable
+  pretrained_checkpoint: cd_baselines/C-3PO/checkpoints/resnet18_iade_4_deeplabv3_ChangeSim_Binary.pth
+image_resolution: 256
+eval_resolution: 256
+train_data:
+  common_config:
+    color_jitter: true
+    force_aspect_ratio: 1
+    horizontal_flip: true
+    random_order_swap: true
+    split: train
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: Data/Argos_CD/scenesmith/house
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_scenesmith_house
+  - kwargs:
+      data_root: Data/Argos_CD/scenesmith/room
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_scenesmith_room
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - batch_size: 1
+    kwargs:
+      data_root: Data/Argos_CD/scenesmith/house
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_scenesmith_house
+  - batch_size: 1
+    kwargs:
+      data_root: Data/Argos_CD/scenesmith/room
+      num_frames_fixed: 16
+      window_size: 48
+    name: argos_cd_scenesmith_room
+batch_size: 1
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- f1
+epochs: 70
+exp_name: null
+final_eval: true
+grad_clip: 50.0
+image_nums:
+- 32
+log_every: 20
+lr: 0.0002
+max_img_per_gpu: 96
+num_workers: 2
+patience: 12
+pos_weight: 5.0
+save_every: null
+save_top_k: 1
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: false
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: video_cd-c3po_argos_cd_scenesmith
+warmup_frac: 0.05
+weight_decay: 0.0

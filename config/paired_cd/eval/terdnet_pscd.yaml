@@ -1,0 +1,31 @@
+# SKIP_RUN: TERDNet is coming soon (its code and weights are not released yet).
+# Tab. scd (paired-image SCD: PSCD, ChangeSim, VL-CMU-CD): terdnet_pscd.
+# Evaluates checkpoints/release/baselines/terdnet/pscd/model.pt (trained with the upstream trainer).
+model:
+  name: terdnet_trainable
+  fusion_type: ours
+  decoder_iters: 5
+  chunk_size: 4
+  query_slot: first
+  directions: t0_only
+  sam_checkpoint: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  pretrained_checkpoint: checkpoints/release/baselines/terdnet/pscd/model.pt
+image_resolution: 512
+eval_resolution: 256
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 16
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+  - name: pscd
+    kwargs:
+      data_root: ./Data/PSCD/1024x224
+batch_size: 1
+num_workers: 4
+viz_seed: 42
+use_wandb: false

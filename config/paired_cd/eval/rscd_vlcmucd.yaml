@@ -1,0 +1,42 @@
+# Tab. scd: RSCD (released VL-CMU-CD checkpoint), eval only.
+# Keep the input square: the DINOv2 model targets 504x504 internally.
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: rscd
+  baseline_checkpoint: ./cd_baselines/RSCD/checkpoints/dinov2.2CrossAttn.CMU.pth
+  baseline_dataset: VL-CMU-CD   # "VL-CMU-CD" or "PSCD"
+
+# ── Data resolution ─────────────────────────────────────────────────────────
+# Use 504 for DINOv2 checkpoints, 512 for ResNet18 checkpoints.
+image_resolution: 504
+
+# ── Val dataset ─────────────────────────────────────────────────────────────
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 14         # patch size matching DINOv2 backbone (14 for ViT)
+    force_aspect_ratio: 1  # force square target (504×504)
+    only_center_crop: true  # lossless center-crop, matching RSCD's CenterCrop(504)
+  dataset_specs:
+    - name: vlcmucd_binary
+      kwargs:
+        data_root: Data/VL-CMU-CD/VL-CMU-CD-binary255
+
+# ── Data loading ────────────────────────────────────────────────────────────
+batch_size: 16
+num_workers: 16
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0  # unused for binarized baselines (no change_logits), kept for config completeness
+
+# ── Viz ────────────────────────────────────────────────────────────────────
+viz_samples: 8
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-rscd_vlcmucd-eval

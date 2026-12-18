@@ -1,0 +1,41 @@
+# SKIP_RUN: the VGGT-Ω rows of Tab. 5 are not released; retrain them with the matching train config.
+# Tab. architecture_ablation (PSCD, VSCD): pscd_xattn.
+# Evaluates checkpoints/release/argos_ablation/arch_pscd/xattn/model.pt (derived from the train config).
+model:
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_type: null
+  camera_reader_use_residual: true
+  checkpoint: vggt_omega_1b_256_text.pt
+  name: argos
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  pretrained_checkpoint: checkpoints/release/argos_ablation/arch_pscd/xattn/model.pt
+image_resolution: 256
+eval_resolution: 224
+val_data:
+  common_config:
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+  dataset_specs:
+  - batch_size: 64
+    kwargs:
+      data_root: ./Data/PSCD/1024x224
+    name: pscd
+amp_dtype: auto
+batch_size: 64
+ddp_backend: nccl
+ddp_timeout_mins: 30
+exp_name: null
+num_workers: 2
+pin_memory: true
+pos_weight: 2.5
+prefetch_factor: 2
+use_wandb: true
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: ablation_architecture-pscd_xattn-eval

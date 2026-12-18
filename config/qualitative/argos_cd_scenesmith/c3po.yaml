@@ -1,0 +1,48 @@
+# Qualitative dump (stage 1) -- C-3PO on Argos-CD-SceneSmith.
+# Run: eval_cd.py --config config/qualitative/argos_cd_scenesmith/c3po.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: c3po_trainable
+  chunk_size: 32
+  mtf: iae
+  directions: both
+  pretrained_checkpoint: checkpoints/release/baselines/c3po/argos_cd_scenesmith/model.pt
+
+image_resolution: 256
+eval_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: argos_cd_scenesmith_house
+      kwargs:
+        data_root: Data/Argos_CD/scenesmith/house
+        num_frames_fixed: 16
+        window_size: 48
+    - name: argos_cd_scenesmith_room
+      kwargs:
+        data_root: Data/Argos_CD/scenesmith/room
+        num_frames_fixed: 16
+        window_size: 48
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: c3po
+  display_name: "C-3PO"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false

@@ -1,0 +1,89 @@
+# Tab. custom_cd (video SCD: Argos-CD-HSSD, Argos-CD-SceneSmith, VSCD): vscdnet_vscd.
+# Produced the released weights checkpoints/release/baselines/vscdnet/vscd/model.pt.
+model:
+  backbone_chunk: 2
+  bce_weight: 1.0
+  dice_weight: 1.0
+  grad_checkpointing: true
+  grad_checkpointing_feat: false
+  img_size: 512
+  local_k: 5
+  lr_schedule: constant
+  max_msp_len: 5
+  max_ref_cands_per_t: 6
+  name: vscd_trainable
+  num_frames_fixed: 32
+  sam_ckpt: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  sam_root: third_party/segment-anything
+  topk_ref_per_t: 4
+  train_both_directions: true
+  two_way_eval: true
+  use_at: true
+  use_cf: true
+  use_csp: true
+image_resolution: 512
+eval_resolution: 256
+train_data:
+  common_config:
+    color_jitter: true
+    force_aspect_ratio: 1
+    horizontal_flip: true
+    random_order_swap: true
+    split: train
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+    name: vscd
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+    name: vscd
+amp_dtype: float16
+batch_size: 10
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: false
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- loss
+- f1
+epochs: 80
+exp_name: null
+final_eval: true
+grad_clip: 1.0
+image_nums:
+- 64
+log_every: 20
+lr: 0.0001
+max_img_per_gpu: 256
+num_workers: 1
+patience: 10
+pin_memory: false
+pos_weight: 5.0
+prefetch_factor: 1
+save_every: null
+save_top_k: 1
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: false
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: video_cd-vscdnet_vscd
+warmup_frac: 0.0
+weight_decay: 0.05

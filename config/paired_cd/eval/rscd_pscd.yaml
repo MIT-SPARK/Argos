@@ -1,0 +1,40 @@
+# Tab. scd: RSCD (released PSCD checkpoint), eval only.
+# Reproduces RSCD's CroppedPSCD loading (1024x224 panoramas, native-resolution crops, mask on t0)
+# at image_resolution 224.
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: rscd
+  baseline_checkpoint: cd_baselines/RSCD/checkpoints/dinov2.2CrossAttn.PSCD.pth
+  baseline_dataset: PSCD   # "VL-CMU-CD" or "PSCD"
+
+# ── Data resolution ─────────────────────────────────────────────────────────
+image_resolution: 224
+
+# ── Val dataset ─────────────────────────────────────────────────────────────
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 14         # patch size matching DINOv2 backbone (14 for ViT)
+  dataset_specs:
+    - name: pscd
+      kwargs:
+        data_root: ./Data/PSCD/1024x224
+
+# ── Data loading ────────────────────────────────────────────────────────────
+batch_size: 16
+num_workers: 16
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0  # unused for binarized baselines (no change_logits), kept for config completeness
+
+# ── Viz ────────────────────────────────────────────────────────────────────
+viz_samples: 8
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: paired_cd-rscd_pscd-eval

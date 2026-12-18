@@ -1,0 +1,82 @@
+# Tab. architecture_ablation (PSCD, VSCD): vscd_pi3.
+# Produced the released weights checkpoints/release/pi3_cd/vscd/model.pt.
+# Trained on 2 GPUs: torchrun --nproc_per_node=2 vggt_omega_training/train_cd.py --config <this file>
+# Backbone ablation: Pi3 replaces the VGGT-Omega aggregator; everything else
+# matches vscd_sam.yaml. CD head from scratch; CameraReader gets Pi3's camera feature.
+# Needs Pi3/DINOv2 installed (scripts/install_baselines.sh --with-backbones).
+amp_dtype: auto
+batch_size: 2
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+early_stop_min_delta: 0.0
+early_stop_monitor:
+- f1
+epochs: 50
+eval_resolution: 256
+exp_name: null
+final_eval: true
+grad_clip: 1.0
+image_nums:
+- 64
+image_resolution: 256
+log_every: 20
+lr: 5.0e-05
+max_img_per_gpu: 64
+model:
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_type: mlp
+  camera_reader_use_residual: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  enable_inter_session_attn: true
+  name: pi3_cd
+  unfreeze_all: false
+num_workers: 2
+output_dir: null
+patience: 20
+pin_memory: true
+pos_weight: 5.0
+prefetch_factor: 2
+resume: null
+save_every: null
+save_top_k: 2
+seed: 42
+train_data:
+  common_config:
+    color_jitter: true
+    force_aspect_ratio: 1
+    horizontal_flip: true
+    random_order_swap: true
+    split: train
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+    name: vscd
+use_wandb: true
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VSCD_new
+      label_both_sessions: true
+      num_frames_fixed: 32
+    name: vscd
+val_every: 1
+video_inside_random: false
+viz_samples: 8
+viz_seed: 42
+wandb_project: argos
+wandb_run_name: ablation_architecture-vscd_pi3
+warmup_frac: 0.05
+weight_decay: 0.05

@@ -1,0 +1,86 @@
+# Tab. architecture_ablation (PSCD, VSCD): vscd_bare.
+
+# ── Paths ──────────────────────────────────────────────────────────────────
+output_dir: ~               # where to save logs and checkpoints (null = auto-generate)
+resume: ~                # path to a checkpoint to resume from (null = fresh start)
+
+# ── Model ──────────────────────────────────────────────────────────────────
+model:
+  name: argos
+  checkpoint: vggt_omega_1b_256_text.pt   # base pretrained backbone
+  unfreeze_all: false                 # true → fine-tune entire model; false → CD head only
+  enable_inter_session_attn: false
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+  camera_reader_type: ~
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_use_residual: true
+
+image_resolution: 256
+
+# ── Datasets ───────────────────────────────────────────────────────────────
+# Each block holds ComposedDataset arguments (dataset_specs, common_config, weights,
+# inside_random, aspect_ratio_range).
+
+train_data:
+  common_config:
+    split: train
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: true
+    force_aspect_ratio: 1      # square crops comparable to VSCD baseline
+    stretch: true              # stretch to square if not already
+  dataset_specs:
+    - name: vscd
+      kwargs:
+        data_root: ./Data/VSCD_new
+        num_frames_fixed: 32
+        label_both_sessions: true
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    force_aspect_ratio: 1      # square crops comparable to VSCD baseline
+    stretch: true              # stretch to square if not already
+  dataset_specs:
+    - name: vscd
+      kwargs:
+        data_root: ./Data/VSCD_new
+        num_frames_fixed: 32
+        label_both_sessions: true
+
+
+# ── Data loading ────────────────────────────────────────────────────────────
+max_img_per_gpu: 64
+image_nums: [64]
+# paired_epoch_samples: 6000
+# video_epoch_samples: 3000 # 1/3 of the original sample size ~10k
+video_inside_random: false
+batch_size: 2
+num_workers: 2
+
+# ── Loss ───────────────────────────────────────────────────────────────────
+pos_weight: 5.0          # BCE positive-class weight (handles class imbalance)
+
+# ── Optimiser ──────────────────────────────────────────────────────────────
+lr: 5.0e-5
+weight_decay: 0.05
+grad_clip: 1.0
+
+# ── Schedule ───────────────────────────────────────────────────────────────
+epochs: 50
+warmup_frac: 0.05        # fraction of total steps used for linear LR warm-up
+
+# ── Logging / checkpointing ────────────────────────────────────────────────
+log_every: 20            # steps between log lines
+save_every: ~           # epochs between checkpoint saves
+val_every: 1             # epochs between validation passes
+save_top_k: 2             # keep only the top-k checkpoints by val loss
+
+# ── Weights & Biases ───────────────────────────────────────────────────────
+use_wandb: true
+wandb_project: argos
+wandb_run_name: ablation_architecture-vscd_bare

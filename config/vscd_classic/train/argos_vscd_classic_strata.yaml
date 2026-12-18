@@ -1,0 +1,68 @@
+# Appendix: original VSCD benchmark (Tab. original_vscd, stratified F1): argos_vscd_classic_strata.
+# Produced the released weights checkpoints/release/argos/vscd_classic_strata/model.pt.
+# Same recipe as argos_vscd_classic.yaml from an earlier run (best epoch 46); the O-SCD
+# comparison uses argos_vscd_classic instead.
+model:
+  camera_reader_hidden_ratio: 0.5
+  camera_reader_type: mlp
+  camera_reader_use_residual: true
+  checkpoint: vggt_omega_1b_256_text.pt
+  name: argos
+  unfreeze_all: false
+  enable_inter_session_attn: true
+  inter_session_attn_block_type: full
+  inter_session_attn_num_heads: 16
+image_resolution: 256
+train_data:
+  aspect_ratio_range:
+  - 0.5
+  - 2.0
+  common_config:
+    color_jitter: true
+    horizontal_flip: true
+    random_order_swap: true
+    split: train
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+    name: vscd
+val_data:
+  common_config:
+    color_jitter: false
+    force_aspect_ratio: 1
+    horizontal_flip: false
+    random_order_swap: false
+    split: test
+    stretch: true
+  dataset_specs:
+  - kwargs:
+      data_root: ./Data/VSCD
+      num_frames_fixed: 32
+    name: vscd
+batch_size: 1
+ddp_backend: nccl
+ddp_broadcast_buffers: false
+ddp_find_unused_parameters: true
+ddp_timeout_mins: 30
+epochs: 50
+exp_name: null
+final_eval: true
+grad_clip: 1.0
+image_nums:
+- 64
+log_every: 20
+lr: 5.0e-05
+max_img_per_gpu: 64
+num_workers: 2
+pos_weight: 5.0
+save_every: null
+save_top_k: 3
+seed: 42
+use_wandb: true
+val_every: 1
+video_inside_random: false
+wandb_project: argos
+wandb_run_name: vscd_classic-argos_vscd_classic_strata
+warmup_frac: 0.05
+weight_decay: 0.05

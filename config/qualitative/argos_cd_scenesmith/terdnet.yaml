@@ -1,0 +1,53 @@
+# SKIP_RUN: TERDNet is coming soon (its code and weights are not released yet).
+# Qualitative dump (stage 1) -- TERDNet on Argos-CD-SceneSmith.
+# Run: eval_cd.py --config config/qualitative/argos_cd_scenesmith/terdnet.yaml --dump-only (all figures: scripts/all_qualitative.sh).
+
+model:
+  name: terdnet_trainable
+  fusion_type: ours
+  decoder_iters: 5
+  chunk_size: 4
+  query_slot: last
+  directions: both
+  sam_checkpoint: third_party/segment-anything/checkpoints/sam_vit_b_01ec64.pth
+  pretrained_checkpoint: checkpoints/release/baselines/terdnet/argos_cd_scenesmith/model.pt
+
+image_resolution: 512
+eval_resolution: 256
+
+val_data:
+  common_config:
+    split: test
+    color_jitter: false
+    horizontal_flip: false
+    random_order_swap: false
+    patch_size: 16
+    force_aspect_ratio: 1
+    stretch: true
+  dataset_specs:
+    - name: argos_cd_scenesmith_house
+      kwargs:
+        data_root: Data/Argos_CD/scenesmith/house
+        num_frames_fixed: 16
+        window_size: 48
+    - name: argos_cd_scenesmith_room
+      kwargs:
+        data_root: Data/Argos_CD/scenesmith/room
+        num_frames_fixed: 16
+        window_size: 48
+
+batch_size: 1
+num_workers: 2
+
+viz_seed: 42
+use_wandb: false
+
+dump:
+  enabled: true
+  dump_only: true
+  dir: qualitative_results
+  model_key: terdnet
+  display_name: "TERDNet"
+  n_samples: 8
+  threshold: 0.5
+  overwrite: false
